@@ -183,16 +183,13 @@ class IndividualModel:
         self.device = device
 
         pop_dir = Path(__file__).parent / "models/PopulationModel"
-        user_pop_file = pop_dir / "population_model_trained.pt"
-        default_pop_file = pop_dir / "population_model_05022024_epoch_15.pt"
+        author_pop_file = pop_dir / "population_model_05022024_epoch_15.pt"
         
-        if user_pop_file.exists():
-            self.popModel = user_pop_file
-        elif default_pop_file.exists():
-            self.popModel = default_pop_file
+        if author_pop_file.exists():
+            self.popModel = author_pop_file
         else:
             pt_files = list(pop_dir.glob("*.pt"))
-            self.popModel = pt_files[0] if pt_files else user_pop_file
+            self.popModel = pt_files[0]
 
         self.popModelFolder = str(pop_dir) + "/"
 
@@ -229,10 +226,11 @@ class IndividualModel:
             x_est_test, u_pop_test, self.popModelFolder, False
         )
 
-        # Scale new inputs
-        self.scaler_featsRobust = load(
-            open(Path(__file__).parent / "models/scaler_robust.pkl", "rb")
-        )
+        # Scale new inputs using RobustScaler (subtract median, divide by IQR)
+        # Scaling constants (median and IQR) are calculated strictly on training split,
+        # then applied to test split, and saved for inference/simulation.
+        from sklearn.preprocessing import RobustScaler
+        self.scaler_featsRobust = RobustScaler()
         u_ind_train[:, idx_robust] = self.scaler_featsRobust.fit_transform(
             u_ind_train[:, idx_robust]
         )
@@ -672,7 +670,7 @@ class SequenceSelection:
             else:
                 idx += 1
 
-        batch_start = np.array(idx_list, dtype=np.int)
+        batch_start = np.array(idx_list, dtype=np.int64)
         batch_idx = batch_start[:, np.newaxis] + np.arange(self.seq_len)
 
         self.x_est = x_est[0, batch_idx, :]
@@ -748,9 +746,10 @@ class DigitalTwin:
             pop_file = pop_dir / "population_model_05022024_epoch_15.pt"
         else:
             pop_dir = Path(__file__).parent / "models/PopulationModel"
-            user_pop_file = pop_dir / "population_model_trained.pt"
-            default_pop_file = pop_dir / "population_model_05022024_epoch_15.pt"
-            pop_file = user_pop_file if user_pop_file.exists() else (default_pop_file if default_pop_file.exists() else list(pop_dir.glob("*.pt"))[0])
+            pop_file = pop_dir / "population_model_05022024_epoch_15.pt"
+            if not pop_file.exists():
+                pt_files = list(pop_dir.glob("*.pt"))
+                pop_file = pt_files[0] if pt_files else None
 
         self.pop_dir = str(pop_dir) + "/"
         ss_pop_model.load_state_dict(torch.load(pop_file, map_location=self.device))

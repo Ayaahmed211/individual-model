@@ -55,9 +55,9 @@ INCLUDED_SUBJECTS_CSV = "included_subjects.csv"
 if len(sys.argv) > 1:
     INCLUDED_SUBJECTS_CSV = sys.argv[1].strip()
 
-OUTPUT_MODEL_DIR = "output_models/"
-BATCH_REPORT_CSV = "batch_training_report.csv"
-ALL_INFO_SUMMARY_CSV = "all_subjects_info_summary.csv"
+OUTPUT_MODEL_DIR = "output_models_withai/"
+BATCH_REPORT_CSV = "batch_training_report_withai.csv"
+ALL_INFO_SUMMARY_CSV = "all_subjects_info_summary_withai.csv"
 
 # Directory where preprocessing saved the per-subject CSVs
 DATA_PROCESSED_DIR = r"D:\data_processed"
@@ -290,9 +290,7 @@ def main():
 
     if TEST_MODE:
         # User can add any specific subjects to this list to test them:
-        subject_ids = [ "TT1DEXI-01-0781", "T1DEXI-01-1493", "T1DEXI-01-0436", "T1DEXI-01-1312", "T1DEXI-01-0446"]
-        # Only keep subjects that are actually in the included list (optional safety check)
-        # subject_ids = [s for s in subject_ids if s in subject_ids_raw]
+        subject_ids = [ "T1DEXI-01-0043", "T1DEXI-01-0629"]
         print(f" [TEST MODE] Training only the specified subjects: {subject_ids}\n")
 
     results = []

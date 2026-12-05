@@ -46,7 +46,7 @@ from t1dsim_ai.individual_model import DigitalTwin
 # ---------------------------------------------------------------------------
 # CONFIGURATION
 # ---------------------------------------------------------------------------
-OUTPUT_MODEL_DIR = "output_models"
+OUTPUT_MODEL_DIR = "output_models_withai"
 WINDOW_SIZE = 60   # 60 samples * 5 min = 5 hours, matches the paper
 STEP = 60          # non-overlapping windows
 
@@ -59,7 +59,7 @@ PAPER_TABLE3 = {  # for a side-by-side sanity check against the published number
     'TBR': (2.5, 5.2, 3.0, 3.3),
 }
 
-PER_SUBJECT_OUTPUT_CSV = "digital_twin_cohort_results.csv"
+PER_SUBJECT_OUTPUT_CSV = "digital_twin_cohort_results_withai.csv"
 
 # Try these candidate locations for each subject's preprocessed CSV, in order.
 CSV_PATH_CANDIDATES = [
