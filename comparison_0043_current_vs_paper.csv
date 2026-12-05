@@ -1,0 +1,18 @@
+metric,Current_NN,Paper_NN,Diff (Paper-Current)
+TIR,70.74,70.74,0.0
+TAR,22.58,22.58,0.0
+TBR,6.68,6.68,0.0
+GlucoseVariability,37.25,37.25,0.0
+RMSE_AIPop_train,60.37,67.0,6.62
+RMSE_AIPop_test,62.23,66.22,3.99
+RMSE_AIDT_train,43.6,42.73,-0.87
+RMSE_AIDT_test,44.32,42.16,-2.16
+TIR_test,73.46,73.46,0.0
+TIR_AIPop_test,62.21,58.87,-3.33
+TIR_AIDT_test,85.97,86.85,0.87
+TAR_test,21.41,21.41,0.0
+TAR_AIPop_test,37.67,41.0,3.33
+TAR_AIDT_test,6.87,7.59,0.72
+TBR_test,5.13,5.13,0.0
+TBR_AIPop_test,0.13,0.13,0.0
+TBR_AIDT_test,7.15,5.56,-1.59
