@@ -32,9 +32,15 @@ import os
 import sys
 import time
 import traceback
+from pathlib import Path
 import pandas as pd
 import numpy as np
 import torch
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SRC_DIR = REPO_ROOT / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
 from t1dsim_ai.options import hidden_compartments, input_ind
 from t1dsim_ai.individual_model import IndividualModel, SequenceSelection
@@ -51,13 +57,13 @@ from t1dsim_ai.utils.preprocess import scale_inverse_Q1
 # ---------------------------------------------------------------------------
 # CSV produced by the filtering script. Must contain a "subject_id" column
 # formatted as T1DEXI-01-XXXX.
-INCLUDED_SUBJECTS_CSV = "included_subjects.csv"
+INCLUDED_SUBJECTS_CSV = str(REPO_ROOT / "data" / "subjects" / "included_subjects.csv")
 if len(sys.argv) > 1:
     INCLUDED_SUBJECTS_CSV = sys.argv[1].strip()
 
-OUTPUT_MODEL_DIR = "output_models_withai/"
-BATCH_REPORT_CSV = "batch_training_report_withai.csv"
-ALL_INFO_SUMMARY_CSV = "all_subjects_info_summary_withai.csv"
+OUTPUT_MODEL_DIR = str(REPO_ROOT / "models" / "individual_withai") + os.sep
+BATCH_REPORT_CSV = str(REPO_ROOT / "reports" / "batch_training_report_withai.csv")
+ALL_INFO_SUMMARY_CSV = str(REPO_ROOT / "reports" / "all_subjects_info_summary_withai.csv")
 
 # Directory where preprocessing saved the per-subject CSVs
 DATA_PROCESSED_DIR = r"D:\data_processed"
@@ -110,11 +116,11 @@ def resolve_csv_path(subject_id):
     # Primary: where the preprocessing script saves the file
     csv_path = os.path.join(DATA_PROCESSED_DIR, f"{subject_id}.csv")
     if not os.path.exists(csv_path):
-        # Fallback: legacy local path used by the original script
-        csv_path = os.path.abspath(f"data_processed/{subject_id}.csv")
+        # Fallback: local processed directory in repo
+        csv_path = str(REPO_ROOT / "data" / "processed" / f"{subject_id}.csv")
     if not os.path.exists(csv_path):
-        csv_path = os.path.abspath(
-            f"src/t1dsim_ai/models/IndividualModel/{subject_id}/T1DEXIMAIN_{subject_id}.csv"
+        csv_path = str(
+            REPO_ROOT / "src" / "t1dsim_ai" / "models" / "IndividualModel" / subject_id / f"T1DEXIMAIN_{subject_id}.csv"
         )
     return csv_path
 

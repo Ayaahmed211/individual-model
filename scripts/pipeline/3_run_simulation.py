@@ -9,9 +9,15 @@ and plots a comparison against actual readings.
 
 import os
 import sys
+from pathlib import Path
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SRC_DIR = REPO_ROOT / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
 from t1dsim_ai.individual_model import DigitalTwin
 
@@ -39,14 +45,14 @@ SUBJECT_ID = f"T1DEXI-01-{CLEAN_TARGET.zfill(4)}"
 DATA_PROCESSED_DIR = r"D:\data_processed"
 CSV_PATH = os.path.join(DATA_PROCESSED_DIR, f"{SUBJECT_ID}.csv")
 if not os.path.exists(CSV_PATH):
-    CSV_PATH = f"data_processed/{SUBJECT_ID}.csv"
+    CSV_PATH = str(REPO_ROOT / "data" / "processed" / f"{SUBJECT_ID}.csv")
 if not os.path.exists(CSV_PATH):
-    CSV_PATH = f"src/t1dsim_ai/models/IndividualModel/{SUBJECT_ID}/T1DEXIMAIN_{SUBJECT_ID}.csv"
+    CSV_PATH = str(REPO_ROOT / "src" / "t1dsim_ai" / "models" / "IndividualModel" / SUBJECT_ID / f"T1DEXIMAIN_{SUBJECT_ID}.csv")
 
-# YOUR TRAINED MODEL PATH (Strictly from output_models_withai/)
-YOUR_TRAINED_MODEL_DIR = os.path.abspath(f"output_models_withai/{SUBJECT_ID}/")
+# YOUR TRAINED MODEL PATH
+YOUR_TRAINED_MODEL_DIR = str(REPO_ROOT / "models" / "individual_withai" / SUBJECT_ID) + os.sep
 
-OUTPUT_DIR = "SIM-With AI"
+OUTPUT_DIR = str(REPO_ROOT / "results" / "simulations")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 OUTPUT_FIG = os.path.join(OUTPUT_DIR, f"simulation_{SUBJECT_ID}.png")
 

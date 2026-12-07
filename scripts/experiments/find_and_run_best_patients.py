@@ -9,8 +9,11 @@ transitions, and logged meals) exactly like patient T1DEXI-01-0692.
 
 import os
 import subprocess
+from pathlib import Path
 import pandas as pd
 import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # The 3 patients with complete 24/7 continuous wearable sensors & meal logging
 TOP_PATIENTS = ["0102", "0794", "1047"]
@@ -23,7 +26,7 @@ def inspect_patient_data():
     summary = []
     for pid in ["0692"] + TOP_PATIENTS:
         subj = f"T1DEXI-01-{pid}"
-        csv_path = f"src/t1dsim_ai/models/IndividualModel/{subj}/T1DEXIMAIN_{subj}.csv"
+        csv_path = str(REPO_ROOT / "src" / "t1dsim_ai" / "models" / "IndividualModel" / subj / f"T1DEXIMAIN_{subj}.csv")
         
         if not os.path.exists(csv_path):
             continue
@@ -60,7 +63,7 @@ def run_all_simulations():
     for pid in TOP_PATIENTS:
         subj = f"T1DEXI-01-{pid}"
         print(f"--> Simulating {subj} ...")
-        cmd = ["python", "3_run_simulation.py", pid]
+        cmd = ["python", str(REPO_ROOT / "scripts" / "pipeline" / "3_run_simulation.py"), pid]
         res = subprocess.run(cmd, capture_output=True, text=True)
         if res.returncode == 0:
             print(f"    [SUCCESS] Saved: simulation_{subj}.png")

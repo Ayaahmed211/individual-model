@@ -26,7 +26,8 @@ import torch
 import torch.nn as nn
 
 
-MODEL_CHECKPOINT_PATH = Path(__file__).resolve().parent / "meal_estimator_nn.pt"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+MODEL_CHECKPOINT_PATH = REPO_ROOT / "models" / "meal_estimator" / "meal_estimator_nn.pt"
 
 CLASS_EDGES_G = [20.0, 40.0, 60.0, 80.0]
 CLASS_MIDPOINTS_G = np.array([10.0, 30.0, 50.0, 70.0, 90.0], dtype=np.float64)

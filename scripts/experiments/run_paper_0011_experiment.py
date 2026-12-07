@@ -1,20 +1,24 @@
 """
-run_paper_0043_0781_experiment.py
----------------------------------
-End-to-end experiments on T1DEXI-01-0043 and T1DEXI-01-0781 using the
-Paper-Exact meal detector (`meal_estimator_nn_paper.pt` / Supplementary Table 1),
-saving ALL outputs in separate directories so existing Current-model results
-remain untouched:
-  - Preprocessed CSVs     : D:\data_processed_paper\T1DEXI-01-{0043,0781}.csv
-  - Trained Digital Twins : output_models_paper\T1DEXI-01-{0043,0781}\
-  - Simulation Plots      : SIM-Paper\simulation_T1DEXI-01-{0043,0781}.png
-  - Comparison CSVs       : comparison_{0043,0781}_current_vs_paper.csv
+run_paper_0011_experiment.py
+----------------------------
+End-to-end experiment on T1DEXI-01-0011 using the Paper-Exact meal detector
+(`meal_estimator_nn_paper.pt` / Supplementary Table 1), saving ALL outputs in
+separate directories so existing Current-model results remain untouched:
+  - Preprocessed CSV : D:\data_processed_paper\T1DEXI-01-0011.csv
+  - Trained Digital Twin: output_models_paper\T1DEXI-01-0011\
+  - Simulation Plot  : SIM-Paper\simulation_T1DEXI-01-0011.png
 """
 
 import importlib.util
 import os
 import sys
+from pathlib import Path
 import pandas as pd
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+MEAL_ESTIMATOR_DIR = REPO_ROOT / "scripts" / "meal_estimator"
+if str(MEAL_ESTIMATOR_DIR) not in sys.path:
+    sys.path.insert(0, str(MEAL_ESTIMATOR_DIR))
 
 import meal_reconciliation
 from meal_estimator_nn_paper import (
@@ -30,15 +34,15 @@ def _load_mod(name: str, path: str):
     return mod
 
 
-def build_paper_csv(preproc, target_code: str, out_csv: str):
+def build_paper_csv_0011(preproc, out_csv: str):
     """
     Recompute ONLY `input_meal_carbs` using `meal_estimator_nn_paper.pt` on the
     exact same 5-min grid (LB.xpt + FACM.xpt + FAMLPM.xpt) while reusing the
-    already-extracted HR/sleep/time columns from D:\\data_processed\\T1DEXI-01-{target_code}.csv
+    already-extracted HR/sleep/time columns from D:\\data_processed\\T1DEXI-01-0011.csv
     (avoids re-scanning multi-GB VS.xpt).
     """
-    clean_target = target_code.lstrip("0") or target_code
-    sid = f"T1DEXI-01-{target_code.zfill(4)}"
+    sid = "T1DEXI-01-0011"
+    clean_target = "11"
     base_csv = rf"D:\data_processed\{sid}.csv"
     df_base = pd.read_csv(base_csv)
 
@@ -129,51 +133,47 @@ def build_paper_csv(preproc, target_code: str, out_csv: str):
     print(f"Saved Paper-NN CSV -> {out_csv} (rows={len(df_out)}, total carbs={df_out['input_meal_carbs'].sum():.1f} g)")
 
 
-def run_for_subject(preproc, target_code: str, current_info_path: str):
-    code_padded = target_code.zfill(4)
-    sid = f"T1DEXI-01-{code_padded}"
+def main():
+    sid = "T1DEXI-01-0011"
     paper_dir = r"D:\data_processed_paper"
     paper_csv = os.path.join(paper_dir, f"{sid}.csv")
-
-    print("\n" + "#" * 70)
-    print(f" SUBJECT {sid}")
-    print("#" * 70)
 
     print("=" * 70)
     print(f" [1/3] Building Paper-NN preprocessed CSV for {sid}...")
     print("=" * 70)
-    build_paper_csv(preproc, code_padded, paper_csv)
+    preproc = _load_mod("preproc_paper", str(REPO_ROOT / "scripts" / "pipeline" / "1_preprocess_raw_data.py"))
+    build_paper_csv_0011(preproc, paper_csv)
 
     print("\n" + "=" * 70)
-    print(f" [2/3] Training Individual Digital Twin for {sid} -> output_models_paper/...")
+    print(f" [2/3] Training Individual Digital Twin for {sid} -> models/individual_paper/...")
     print("=" * 70)
-    train_mod = _load_mod(f"train_paper_{code_padded}", "2_train_individual_model.py")
+    train_mod = _load_mod("train_paper", str(REPO_ROOT / "scripts" / "pipeline" / "2_train_individual_model.py"))
     train_mod.DATA_PROCESSED_DIR = paper_dir
-    train_mod.OUTPUT_MODEL_DIR = "output_models_paper/"
+    train_mod.OUTPUT_MODEL_DIR = str(REPO_ROOT / "models" / "individual_paper") + os.sep
     os.makedirs(train_mod.OUTPUT_MODEL_DIR, exist_ok=True)
     res = train_mod.train_subject(sid)
     print("Train status:", res.get("status"), "| final_rmse:", res.get("final_rmse"))
 
     print("\n" + "=" * 70)
-    print(f" [3/3] Running Simulation for {sid} -> SIM-Paper/...")
+    print(f" [3/3] Running Simulation for {sid} -> results/paper/...")
     print("=" * 70)
     orig_argv = sys.argv[:]
-    sys.argv = ["3_run_simulation.py", code_padded]
+    sys.argv = ["3_run_simulation.py", "0011"]
     try:
-        sim_mod = _load_mod(f"sim_paper_{code_padded}", "3_run_simulation.py")
+        sim_mod = _load_mod("sim_paper", str(REPO_ROOT / "scripts" / "pipeline" / "3_run_simulation.py"))
     finally:
         sys.argv = orig_argv
 
     sim_mod.DATA_PROCESSED_DIR = paper_dir
     sim_mod.CSV_PATH = paper_csv
-    sim_mod.YOUR_TRAINED_MODEL_DIR = os.path.abspath(f"output_models_paper/{sid}/")
-    sim_mod.OUTPUT_DIR = "SIM-Paper"
+    sim_mod.YOUR_TRAINED_MODEL_DIR = str(REPO_ROOT / "models" / "individual_paper" / sid) + os.sep
+    sim_mod.OUTPUT_DIR = str(REPO_ROOT / "results" / "paper")
     os.makedirs(sim_mod.OUTPUT_DIR, exist_ok=True)
     sim_mod.OUTPUT_FIG = os.path.join(sim_mod.OUTPUT_DIR, f"simulation_{sid}.png")
     sim_mod.run_simulation()
 
-    cur_info = pd.read_csv(current_info_path, index_col=0).iloc[:, 0]
-    pap_info = pd.read_csv(f"output_models_paper/{sid}/info.csv", index_col=0).iloc[:, 0]
+    cur_info = pd.read_csv(REPO_ROOT / "models" / "individual" / sid / "info.csv", index_col=0).iloc[:, 0]
+    pap_info = pd.read_csv(REPO_ROOT / "models" / "individual_paper" / sid / "info.csv", index_col=0).iloc[:, 0]
 
     metrics = [
         "TIR", "TAR", "TBR", "GlucoseVariability",
@@ -194,23 +194,13 @@ def run_for_subject(preproc, target_code: str, current_info_path: str):
             "Diff (Paper-Current)": round(v_pap - v_cur, 2),
         })
     df_cmp = pd.DataFrame(rows)
-    out_cmp = f"comparison_{code_padded}_current_vs_paper.csv"
+    out_cmp = REPO_ROOT / "reports" / "comparisons" / "comparison_0011_current_vs_paper.csv"
+    out_cmp.parent.mkdir(parents=True, exist_ok=True)
     df_cmp.to_csv(out_cmp, index=False)
     print("\n" + "=" * 70)
-    print(f" {sid} DIGITAL TWIN COMPARISON (Current vs Paper-Exact)")
-    print(f" Current baseline: {current_info_path}")
+    print(" T1DEXI-01-0011 DIGITAL TWIN COMPARISON (Current vs Paper-Exact)")
     print("=" * 70)
     print(df_cmp.to_string(index=False))
-
-
-def main():
-    preproc = _load_mod("preproc_paper", "1_preprocess_raw_data.py")
-    subjects = [
-        ("0043", "output_models_withai/T1DEXI-01-0043/info.csv"),
-        ("0781", "output_models/T1DEXI-01-0781/info.csv"),
-    ]
-    for code, cur_info in subjects:
-        run_for_subject(preproc, code, cur_info)
 
 
 if __name__ == "__main__":

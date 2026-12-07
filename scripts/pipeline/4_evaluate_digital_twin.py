@@ -31,8 +31,14 @@ import os
 import sys
 import glob
 import traceback
+from pathlib import Path
 import numpy as np
 import pandas as pd
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SRC_DIR = REPO_ROOT / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
 try:
     from statsmodels.stats.weightstats import ttost_paired
@@ -46,7 +52,7 @@ from t1dsim_ai.individual_model import DigitalTwin
 # ---------------------------------------------------------------------------
 # CONFIGURATION
 # ---------------------------------------------------------------------------
-OUTPUT_MODEL_DIR = "output_models_withai"
+OUTPUT_MODEL_DIR = str(REPO_ROOT / "models" / "individual_withai")
 WINDOW_SIZE = 60   # 60 samples * 5 min = 5 hours, matches the paper
 STEP = 60          # non-overlapping windows
 
@@ -59,13 +65,13 @@ PAPER_TABLE3 = {  # for a side-by-side sanity check against the published number
     'TBR': (2.5, 5.2, 3.0, 3.3),
 }
 
-PER_SUBJECT_OUTPUT_CSV = "digital_twin_cohort_results_withai.csv"
+PER_SUBJECT_OUTPUT_CSV = str(REPO_ROOT / "reports" / "digital_twin_cohort_results_withai.csv")
 
 # Try these candidate locations for each subject's preprocessed CSV, in order.
 CSV_PATH_CANDIDATES = [
-    lambda sid: os.path.join("data_processed", f"{sid}.csv"),
+    lambda sid: str(REPO_ROOT / "data" / "processed" / f"{sid}.csv"),
     lambda sid: f"D:\\data_processed\\{sid}.csv",
-    lambda sid: f"src/t1dsim_ai/models/IndividualModel/{sid}/T1DEXIMAIN_{sid}.csv",
+    lambda sid: str(REPO_ROOT / "src" / "t1dsim_ai" / "models" / "IndividualModel" / sid / f"T1DEXIMAIN_{sid}.csv"),
 ]
 
 

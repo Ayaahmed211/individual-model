@@ -25,7 +25,8 @@ from meal_estimator_nn import (
     load_meal_estimator,
 )
 
-MODEL_CHECKPOINT_PAPER_PATH = Path(__file__).resolve().parent / "meal_estimator_nn_paper.pt"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+MODEL_CHECKPOINT_PAPER_PATH = REPO_ROOT / "models" / "meal_estimator" / "meal_estimator_nn_paper.pt"
 PAPER_HISTORY_STEPS = 25  # k-24 .. k (h in {0, 1, ..., 24}, full 2 hours prior)
 GROC_THRESHOLDS = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 6.0)
 

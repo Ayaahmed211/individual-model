@@ -27,12 +27,14 @@ from meal_reconciliation import (
     merge_close_records,
 )
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
 SUBJECTS = ["T1DEXI-01-0011", "T1DEXI-01-0043", "T1DEXI-01-0629", "T1DEXI-01-0781"]
 DATA_DIR = Path(r"D:\data_processed")
 
 
 def _load_preproc_module():
-    spec = importlib.util.spec_from_file_location("preproc_mod", "1_preprocess_raw_data.py")
+    preproc_path = REPO_ROOT / "scripts" / "pipeline" / "1_preprocess_raw_data.py"
+    spec = importlib.util.spec_from_file_location("preproc_mod", str(preproc_path))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -163,7 +165,9 @@ def main():
             rows.append({"subject": sid, "model": label, **stats})
 
     df_out = pd.DataFrame(rows)
-    df_out.to_csv("meal_comparison_t1dexi.csv", index=False)
+    out_csv = REPO_ROOT / "reports" / "comparisons" / "meal_comparison_t1dexi.csv"
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    df_out.to_csv(out_csv, index=False)
     print("\n" + "=" * 90)
     print(" REAL T1DEXI COMPARISON (Current vs Paper-Exact Supplementary Table 1)")
     print("=" * 90)

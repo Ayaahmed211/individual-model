@@ -20,15 +20,18 @@ USAGE:
 import os
 import sys
 import time
+from pathlib import Path
 import pandas as pd
 import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 RAW_DATA_DIR = r"D:\T1DEXI - DATA FOR UPLOAD\T1DEXI - DATA FOR UPLOAD"
 FILE_PATH_OVERRIDES = {
     "VS.xpt": r"C:\Users\3com\OneDrive\Desktop\VS.xpt",
 }
-SUMMARY_CACHE_CSV = "raw_hr_coverage_summary.csv"
-INCLUDED_CSV = "included_subjects.csv"
+SUMMARY_CACHE_CSV = str(REPO_ROOT / "reports" / "raw_hr_coverage_summary.csv")
+INCLUDED_CSV = str(REPO_ROOT / "data" / "subjects" / "included_subjects.csv")
 
 # Patient 0692 Gold-Standard Benchmark (from raw VS.xpt)
 BENCHMARK_0692 = {

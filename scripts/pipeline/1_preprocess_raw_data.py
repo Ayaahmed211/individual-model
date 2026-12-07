@@ -46,8 +46,14 @@ import re
 import sys
 import json
 import traceback
+from pathlib import Path
 import pandas as pd
 import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+MEAL_ESTIMATOR_DIR = REPO_ROOT / "scripts" / "meal_estimator"
+if str(MEAL_ESTIMATOR_DIR) not in sys.path:
+    sys.path.insert(0, str(MEAL_ESTIMATOR_DIR))
 
 from meal_reconciliation import reconcile_meals, reconcile_meals_nn, print_stats
 from meal_estimator_nn import MODEL_CHECKPOINT_PATH
@@ -66,7 +72,7 @@ FILE_PATH_OVERRIDES = {
 
 # CSV produced by the filtering script. Must contain a "subject_id" column
 # formatted as T1DEXI-01-XXXX (same format written by filter_394_patients.py).
-INCLUDED_SUBJECTS_CSV = "included_subjects.csv"
+INCLUDED_SUBJECTS_CSV = str(REPO_ROOT / "data" / "subjects" / "included_subjects.csv")
 if len(sys.argv) > 1:
     INCLUDED_SUBJECTS_CSV = sys.argv[1].strip()
 
@@ -84,7 +90,7 @@ DEFAULT_EXERCISE_DURATION_MIN = 60  # used when PLNEXDUR is missing / <= 0
 MIN_REST_BUCKETS = 288              # need >= 1 day (288 x 5 min) of rest HR
 MIN_SCALER_BUCKETS = 100            # min observed train buckets to fit scaler
 
-BATCH_REPORT_CSV = "batch_run_report.csv"
+BATCH_REPORT_CSV = str(REPO_ROOT / "reports" / "batch_run_report.csv")
 
 # Output folder for the preprocessed per-subject CSVs - saved on D: instead
 # of wherever the script happens to be launched from.

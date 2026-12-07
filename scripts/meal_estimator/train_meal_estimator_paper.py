@@ -14,6 +14,7 @@ sensitivity to compare directly with Supplementary Fig. 2.
 
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import os
+from pathlib import Path
 import time
 import numpy as np
 import pandas as pd
@@ -335,7 +336,9 @@ def main():
     res_pap = evaluate_event_level(test_trajs, detect_and_estimate_meals_paper, MODEL_CHECKPOINT_PAPER_PATH, "Paper_Table1_32feat")
 
     df_cmp = pd.DataFrame([res_cur, res_pap])
-    df_cmp.to_csv("meal_comparison_insilico.csv", index=False)
+    out_csv = Path(__file__).resolve().parents[2] / "reports" / "comparisons" / "meal_comparison_insilico.csv"
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    df_cmp.to_csv(out_csv, index=False)
     print("\n" + "=" * 72)
     print(" IN-SILICO UNSEEN TEST COMPARISON (40 x 14-day trajectories, NMS event-level)")
     print("=" * 72)

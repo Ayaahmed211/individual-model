@@ -36,8 +36,11 @@ convention as the Step 1 preprocessing script).
 """
 
 import os
+from pathlib import Path
 import pandas as pd
 import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # ---------------------------------------------------------------------------
 # CONFIGURATION - match these to your Step 1 preprocessing script
@@ -52,8 +55,8 @@ FILE_PATH_OVERRIDES = {
 TRAIN_DAYS = 14  # first two weeks = train, matching paper Section 2.4.1
 MDI_LABEL = "Multiple Daily Injections"
 
-OUT_FULL_REPORT = "participant_filter_report.csv"
-OUT_INCLUDED_IDS = "included_subjects.csv"
+OUT_FULL_REPORT = str(REPO_ROOT / "reports" / "participant_filter_report.csv")
+OUT_INCLUDED_IDS = str(REPO_ROOT / "data" / "subjects" / "included_subjects.csv")
 
 CHUNKSIZE = 200_000
 
